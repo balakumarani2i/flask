@@ -73,8 +73,9 @@ def register():
                 # commit to fail. Show a validation error.
                 error = f"User {username} is already registered."
             else:
-                # Success, go to the login page.
-                return redirect(url_for("auth.login"))
+                # Success, go to the index page.
+                flash("You have registered successfully. Please log in.")
+                return redirect(url_for("index"))
 
         flash(error)
 
@@ -102,6 +103,7 @@ def login():
             # store the user id in a new session and return to the index
             session.clear()
             session["user_id"] = user["id"]
+            flash(f"You were successfully logged in as {username}.")
             return redirect(url_for("index"))
 
         flash(error)
