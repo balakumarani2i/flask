@@ -41,6 +41,25 @@ def test_app_context_provides_current_app(app):
     assert not flask.current_app
 
 
+def test_request_context_deprecated_alias(app):
+    with pytest.warns(DeprecationWarning, match="RequestContext"):
+        from flask import RequestContext
+
+    with pytest.warns(DeprecationWarning, match="RequestContext"):
+        from flask.ctx import RequestContext as RequestContextFromCtx
+
+    assert RequestContext is flask.ctx.AppContext
+    assert RequestContextFromCtx is flask.ctx.AppContext
+
+    with app.test_request_context() as ctx:
+        assert isinstance(ctx, RequestContext)
+        assert flask.current_app._get_current_object() is app
+        flask.g.foo = "bar"
+        assert flask.g.foo == "bar"
+        assert flask.request is not None
+        assert flask.session is not None
+
+
 def test_app_tearing_down(app):
     cleanup_stuff = []
 
