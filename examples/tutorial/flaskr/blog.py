@@ -78,6 +78,7 @@ def create():
                 (title, body, g.user["id"]),
             )
             db.commit()
+            flash("Post successfully created.")
             return redirect(url_for("blog.index"))
 
     return render_template("blog/create.html")
@@ -105,6 +106,7 @@ def update(id):
                 "UPDATE post SET title = ?, body = ? WHERE id = ?", (title, body, id)
             )
             db.commit()
+            flash("Post successfully updated.")
             return redirect(url_for("blog.index"))
 
     return render_template("blog/update.html", post=post)
@@ -122,4 +124,5 @@ def delete(id):
     db = get_db()
     db.execute("DELETE FROM post WHERE id = ?", (id,))
     db.commit()
+    flash("Post successfully deleted.")
     return redirect(url_for("blog.index"))

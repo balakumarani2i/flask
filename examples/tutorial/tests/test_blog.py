@@ -46,7 +46,9 @@ def test_exists_required(client, auth, path):
 def test_create(client, auth, app):
     auth.login()
     assert client.get("/create").status_code == 200
-    client.post("/create", data={"title": "created", "body": ""})
+    response = client.post("/create", data={"title": "created", "body": ""})
+    assert response.headers["Location"] == "/"
+    assert b"Post successfully created." in client.get("/").data
 
     with app.app_context():
         db = get_db()
@@ -57,7 +59,9 @@ def test_create(client, auth, app):
 def test_update(client, auth, app):
     auth.login()
     assert client.get("/1/update").status_code == 200
-    client.post("/1/update", data={"title": "updated", "body": ""})
+    response = client.post("/1/update", data={"title": "updated", "body": ""})
+    assert response.headers["Location"] == "/"
+    assert b"Post successfully updated." in client.get("/").data
 
     with app.app_context():
         db = get_db()
@@ -76,6 +80,7 @@ def test_delete(client, auth, app):
     auth.login()
     response = client.post("/1/delete")
     assert response.headers["Location"] == "/"
+    assert b"Post successfully deleted." in client.get("/").data
 
     with app.app_context():
         db = get_db()
